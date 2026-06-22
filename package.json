@@ -1,0 +1,16 @@
+{
+  "name": "search-typeahead-system",
+  "version": "1.0.0",
+  "description": "HLD101 Assignment: Search Typeahead System with Consistent Hashing, Batch Writes, and Recency-Aware Ranking.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "generate-dataset": "node scripts/generate-dataset.js",
+    "load-dataset": "node scripts/load-dataset.js",
+    "start": "node server.js",
+    "test": "node scripts/test-typeahead.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherType: Distributed Typeahead Dashboard</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glows -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <header class="app-header">
+    <div class="header-logo">
+      <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 7v6m-3-3h6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      </svg>
+      <h1>AetherType</h1>
+      <span class="badge">Distributed Typeahead System</span>
+    </div>
+    <div class="header-status">
+      <span class="status-dot green"></span>
+      <span class="status-text">Backend Live</span>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    
+    <!-- LEFT PANEL: Search & Suggestions -->
+    <section class="panel search-panel glass">
+      <div class="panel-header">
+        <div class="icon-wrapper cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>Search Interface</h2>
+      </div>
+
+      <div class="search-container">
+        <div class="ranking-mode-selector">
+          <button id="btn-mode-popular" class="toggle-btn active">Overall Popularity</button>
+          <button id="btn-mode-recent" class="toggle-btn">Trending (Recency-Aware)</button>
+        </div>
+
+        <div class="search-box-wrapper">
+          <input type="text" id="search-input" placeholder="Type to search..." autocomplete="off" autofocus>
+          <button id="btn-search-submit">Search</button>
+          <div class="kb-hint">Press <span>Enter</span></div>
+        </div>
+
+        <!-- Suggestion Dropdown -->
+        <div id="suggestions-dropdown" class="suggestions-list hidden">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Dummy Search Response Display -->
+        <div id="search-response-card" class="search-response hidden">
+          <div class="response-header">
+            <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Query Submitted</span>
+          </div>
+          <div id="search-response-body" class="response-body">
+            <!-- message -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Trending Searches -->
+      <div class="trending-section">
+        <h3>Quick Trends <span class="sub-text">(Click to search)</span></h3>
+        <div id="trending-list" class="trend-tags">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE PANEL: Consistent Hashing Ring Visualizer -->
+    <section class="panel ring-panel glass">
+      <div class="panel-header">
+        <div class="icon-wrapper purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 000 20 14.5 14.5 0 000-20"/></svg>
+        </div>
+        <h2>Consistent Hash Ring</h2>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="hash-ring-canvas" width="340" height="340"></canvas>
+        <div id="ring-overlay-text" class="ring-overlay">
+          <div class="ring-status-label">Active Node</div>
+          <div id="active-node-display" class="ring-status-value">-</div>
+          <div id="hash-val-display" class="ring-status-sub">-</div>
+        </div>
+      </div>
+
+      <div class="routing-debug-info">
+        <div class="debug-row">
+          <span class="debug-label">Prefix Typed:</span>
+          <span id="debug-prefix" class="debug-val">-</span>
+        </div>
+        <div class="debug-row">
+          <span class="debug-label">Prefix Hash (FNV-1a):</span>
+          <span id="debug-hash" class="debug-val">-</span>
+        </div>
+        <div class="debug-row">
+          <span class="debug-label">Assigned Cache Server:</span>
+          <span id="debug-node" class="debug-val">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Performance Metrics & Controls -->
+    <section class="panel metrics-panel glass">
+      <div class="panel-header">
+        <div class="icon-wrapper emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h2>System Analytics</h2>
+      </div>
+
+      <div class="metrics-grid">
+        <!-- Latency -->
+        <div class="metric-card">
+          <div class="metric-title">Latency (p95)</div>
+          <div id="metric-p95" class="metric-value">0.00 ms</div>
+          <div id="metric-p50" class="metric-sub">p50: 0.00 ms | avg: 0.00 ms</div>
+        </div>
+
+        <!-- Cache Hit Rate -->
+        <div class="metric-card">
+          <div class="metric-title">Cache Hit Rate</div>
+          <div id="metric-hit-rate" class="metric-value">0.0%</div>
+          <div id="metric-cache-stats" class="metric-sub">Hits: 0 | Misses: 0</div>
+        </div>
+
+        <!-- DB Reads vs Writes -->
+        <div class="metric-card">
+          <div class="metric-title">DB Operations</div>
+          <div id="metric-db-ops" class="metric-value">R: 0 | W: 0</div>
+          <div class="metric-sub">Direct disk reads and batch flushes</div>
+        </div>
+
+        <!-- Write Reduction Rate -->
+        <div class="metric-card">
+          <div class="metric-title">Write Reduction</div>
+          <div id="metric-write-reduction" class="metric-value">0.0%</div>
+          <div id="metric-write-stats" class="metric-sub">Buffer: 0 / 50 | Saved: 0</div>
+        </div>
+      </div>
+
+      <!-- Batch Buffer Progress -->
+      <div class="batch-progress-section">
+        <div class="progress-info">
+          <h3>Batch Buffer Queue</h3>
+          <span id="buffer-ratio">0 / 50</span>
+        </div>
+        <div class="progress-track">
+          <div id="buffer-fill-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="queue-visualization">
+          <div class="queue-label">Pending Writes Queue:</div>
+          <div id="queue-tags" class="queue-tags">
+            <!-- items in queue -->
+            <span class="empty-queue-msg">Queue empty. Submit searches to buffer.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache Nodes Details -->
+      <div class="cache-nodes-load">
+        <h3>Cache Node Load Allocation</h3>
+        <div id="cache-nodes-bar-container" class="node-load-bars">
+          <!-- Dynamic bars for Node A, B, C -->
+        </div>
+      </div>
+
+      <!-- System Action Controls -->
+      <div class="control-actions">
+        <button id="btn-flush-now" class="action-btn outline">⚡ Force Flush Buffer</button>
+        <button id="btn-clear-cache" class="action-btn danger">🗑️ Invalidate Cache</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>HLD101 Search Typeahead assignment submission. Built using an In-Memory Trie DB + Consistent Hash Cache Routing Ring + Aggregating Batch Writer.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
